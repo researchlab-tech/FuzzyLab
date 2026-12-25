@@ -1,0 +1,4 @@
+indicator,median,p95,max
+max_channel_error_mV,2.695337668,4.263715338,5.564141336
+max_sum_voltage_error_mV,2.020949078,3.497144441,4.812068333
+max_sum_current_error_uA,0.212568491,0.381756894,0.554645919
