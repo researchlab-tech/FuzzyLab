@@ -218,11 +218,11 @@ elif page == NAV[1]:
     st.subheader("Încadrarea în regulatorul fuzzy")
     st.image(str(ROOT/"assets/regulator.png"), width="stretch")
     st.caption("Aplicația simulează numai etapa de fuzzificare. Inferența, regulile, defuzzificarea și procesul controlat nu sunt implementate.")
-    st.subheader("Formele clasice ale funcțiilor")
+    st.subheader("Forme clasice ale funcțiilor de apartenență")
     a,b=st.columns(2)
     a.image(str(ROOT/"assets/functii_liniare.png"),caption="Triunghiulară și trapezoidală",width="stretch")
     b.image(str(ROOT/"assets/functii_netede.png"),caption="Gaussiană și sigmoidale S/Z",width="stretch")
-    st.info("În studiul de caz, funcțiile S și Z sunt aproximări liniare pe porțiuni, permise de enunț. Graficele netede sunt ilustrări teoretice, nu funcțiile utilizate în model.")
+    st.info("Modelul de fuzzificare analogică utilizează aproximări liniare pe porțiuni ale funcțiilor de tip S și Z. Reprezentările funcțiilor gaussiene și sigmoidale constituie referințe teoretice și nu sunt utilizate în simularea numerică a circuitului.")
 
 elif page == NAV[2]:
     st.title("Analiza toleranțelor")
@@ -261,7 +261,7 @@ elif page == NAV[2]:
             f.update_xaxes(title=ERR_NAMES[k])
             f.update_yaxes(title="Realizări",rangemode="tozero")
             chart(fig_style(f,300),f"hist{k}")
-    df=pd.DataFrame(summary,columns=["Mediană","Percentila 95","Maxim observat"])
+    df=pd.DataFrame(summary,columns=["Mediană","P95","Maxim observat"])
     df.insert(0,"Indicator",ERR_NAMES)
     st.subheader("Rezumatul experimentului")
     st.dataframe(df.round(3),hide_index=True,width="stretch")
@@ -271,7 +271,7 @@ elif page == NAV[2]:
     d1,d2=st.columns(2)
     d1.download_button("Descarcă toate realizările (CSV)",data=csv_bytes(raw),file_name="fuzzy_monte_carlo.csv",mime="text/csv")
     d2.download_button("Descarcă rezumatul (CSV)",data=csv_bytes(df),file_name="fuzzy_monte_carlo_rezumat.csv",mime="text/csv")
-    st.info("Percentila 95 descrie această distribuție simulată. Nu este o limită garantată și nu reprezintă o măsurătoare fizică. Parametrii sunt ipoteze ilustrative; semiconductorii, zgomotul, dinamica și temperatura nu sunt simulate explicit.")
+    st.info("P95 reprezintă, pentru fiecare indicator, valoarea care nu este depășită de aproximativ 95% dintre abaterile maxime simulate. Rezultatele caracterizează modelul de toleranțe analizat și nu constituie limite garantate sau măsurători experimentale. Caracteristicile electrice reale ale componentelor semiconductoare, zgomotul electronic, răspunsul dinamic și influența temperaturii nu sunt incluse explicit în modelul de simulare.")
 
 else:
     st.title("Validarea cerințelor")
@@ -279,11 +279,11 @@ else:
     checks=nominal_checks()
     passed=sum(r[3] for r in checks)
     c1,c2,c3=st.columns(3)
-    c1.metric("Verificări trecute",f"{passed}/{len(checks)}",border=True)
+    c1.metric("Criterii îndeplinite",f"{passed}/{len(checks)}",border=True)
     c2.metric("Puncte de validare","2.001",border=True)
     c3.metric("Pas de baleiaj","1 mV",border=True)
-    if passed == len(checks):st.success("Toate verificările numerice ale modelului nominal au trecut.")
-    else:st.error("Cel puțin o verificare nu a trecut.")
+    if passed == len(checks):st.success(f"Validarea numerică confirmă îndeplinirea tuturor celor {len(checks)} criterii evaluate pentru modelul nominal.")
+    else:st.error("Modelul nominal nu îndeplinește toate criteriile de validare numerică.")
     data=pd.DataFrame([(a,b,c,"PASS" if ok else "FAIL") for a,b,c,ok in checks],
                       columns=["Criteriu","Cerință","Rezultat numeric","Stare"])
     st.dataframe(data,hide_index=True,width="stretch")

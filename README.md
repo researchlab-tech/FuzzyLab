@@ -1,117 +1,56 @@
 # FuzzyLab — Analog Fuzzification Simulator
 
-Aplicație demonstrativă pentru disciplina **Circuite electronice pentru implementarea sistemelor inteligente**  
-Tema: *Implementarea analogică a funcțiilor de apartenență pentru un regulator fuzzy, utilizând amplificatoare operaționale*.  
-Ana-Maria Băiașu · Școala Doctorală SD-ETTI · 2027
+FuzzyLab este o aplicație interactivă de modelare, simulare și validare numerică a unui bloc de fuzzificare analogică, bazat pe amplificatoare operaționale. Aplicația evidențiază corespondența dintre funcțiile de apartenență fuzzy și reprezentarea lor prin tensiuni și curenți electrici, precum și influența toleranțelor componentelor asupra răspunsului modelului.
 
-## Publicare în Streamlit Community Cloud
+Proiectul a fost dezvoltat în cadrul disciplinei **Circuite electronice pentru implementarea sistemelor inteligente**, având ca temă implementarea analogică a funcțiilor de apartenență pentru un regulator fuzzy.
 
-1. Extrage conținutul arhivei. Creează un repository GitHub (de exemplu `FuzzyLab`).
-2. Încarcă fișierele și directoarele extrase direct la rădăcina repository-ului (inclusiv `assets/`, `.streamlit/`, `app.py`, `fuzzy_model.py` și `requirements.txt`).
-3. Intră la https://share.streamlit.io/ și conectează contul GitHub.
-4. Selectează **Create app**, apoi opțiunea de deploy dintr-un repository existent.
-5. Repository: `utilizator/FuzzyLab`; Branch: `main` (sau branch-ul utilizat); Main file path: `app.py`.
-6. În **Advanced settings** selectează Python 3.12. Nu sunt necesare secrete.
-7. Alege URL-ul disponibil și selectează **Deploy**.
+**Autoare:** Ana-Maria Băiașu · Școala Doctorală SD-ETTI · 2027
 
-Atenție: un repository public include și numele autoarei din aplicație. Alege vizibilitatea conform preferințelor tale. Configurația acestei arhive păstrează tema vizuală și nu impune o adresă de server locală.
+## Arhitectura funcțională
 
-## 1. Pornire locală
+![Încadrarea blocului de fuzzificare în arhitectura regulatorului fuzzy](assets/regulator.png)
 
-Ai nevoie de Python 3.12 (recomandat), de un browser și de o conexiune la internet doar pentru instalarea bibliotecilor. După instalare, simularea rulează local; datele nu sunt trimise de aplicație unui serviciu extern.
+FuzzyLab modelează etapa de fuzzificare, în care o tensiune de intrare este asociată celor trei termeni lingvistici **MIC**, **MEDIU** și **MARE**. Soluția de principiu utilizează două rampe limitate și trei etaje de ieșire pentru generarea caracteristicilor de transfer.
 
-1. Dezarhivează proiectul.
-2. Deschide folderul **FuzzyLab** în Visual Studio Code sau într-un terminal.
-3. Verifică dacă ai Python: `python3 --version` pe macOS/Linux ori `py --version` pe Windows.
-4. Rulează comenzile corespunzătoare sistemului tău.
+| Parametru nominal | Valoare |
+| --- | ---: |
+| Domeniul tensiunii de intrare | 0–2 V |
+| Domeniul tensiunilor de ieșire | 0–1 V |
+| Referința de normalizare | 1 V |
+| Curentul total de normalizare | 100 µA |
+| Rezistența de conversie tensiune–curent | 10 kΩ |
+| Alimentarea nominală propusă pentru amplificatoarele operaționale | ±5 V |
 
-### macOS / Linux
+## Funcționalități
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m streamlit run app.py
-```
+- **Simulare interactivă** — analiza gradelor de apartenență, a tensiunilor și a curenților de ieșire, în regim nominal și în prezența abaterilor parametrice.
+- **Arhitectură și model** — prezentarea schemelor funcționale, a relațiilor matematice și a principiilor de realizare analogică a funcțiilor de apartenență.
+- **Analiza toleranțelor** — evaluarea statistică prin metoda Monte Carlo a influenței variațiilor câștigului, tensiunii de offset, referinței și rezistențelor de conversie. Indicatorii analizați includ eroarea maximă de canal și abaterile maxime ale sumelor tensiunilor și curenților.
+- **Validare numerică** — verificarea automată a celor opt criterii ale modelului nominal, completată de demonstrația algebrică a normalizării.
+- **Export de date** — disponibilitatea rezultatelor numerice, a distribuțiilor statistice și a raportului de validare în format CSV, pentru analiză și reproducibilitate.
 
-### Windows (PowerShell)
+## Metodologie și rezultate
 
-```powershell
-py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m streamlit run app.py
-```
+Modelul de fuzzificare utilizează funcții de apartenență liniare pe porțiuni, cu intersecții la 0,5 V și 1,5 V, corespunzătoare gradului de apartenență μ = 0,5. În regim nominal, suma gradelor de apartenență este unitară, suma tensiunilor de ieșire este 1 V, iar suma curenților de ieșire este 100 µA.
 
-Utilizarea directă a executabilului din mediul virtual permite evitarea schimbării politicii PowerShell pentru activarea mediului.
+Validarea numerică se realizează pe 2.001 puncte ale domeniului de intrare, cu pasul de 1 mV. Modelul nominal îndeplinește toate cele opt criterii evaluate.
 
-Browserul va afișa aplicația. Dacă nu se deschide automat, accesează adresa afișată în terminal, de regulă **http://localhost:8501**. Oprește serverul cu Ctrl+C. Dacă portul este deja ocupat, folosește `--server.port 8502`.
+Experimentul Monte Carlo de referință utilizează 1.000 de simulări, distribuții uniforme independente și inițializarea reproductibilă a generatorului pseudoaleatoriu (seed = 42). Pentru toleranțe de câștig de ±0,2%, offset de ±1 mV, referință de ±1 mV și rezistențe de ±0,1%, modelul furnizează următoarele rezultate:
 
-## 2. Scenariu de prezentare pentru evaluare
-
-### Simulare interactivă
-
-- Selectează regimul **Nominal**.
-- Alege x = 0 V: MIC = 1, MEDIU = 0, MARE = 0.
-- Alege x = 0,5 V: MIC = MEDIU = 0,5, MARE = 0; curenții sunt 50, 50, 0 µA.
-- Alege x = 1 V: numai MEDIU are gradul unitar.
-- Alege x = 1,5 V: MEDIU = MARE = 0,5.
-- Verifică suma tensiunilor (1 V) și a curenților (100 µA), inclusiv pentru x = 1,25 V.
-- Selectează **Cu abateri**. De exemplu, aplică o abatere de referință de +2 mV. Observă diferențele față de liniile nominale punctate, abaterile sumei și eroarea maximă de pe domeniu.
-- Descarcă tabelul celor nouă puncte, cu pasul impus de 0,25 V, sau baleiajul complet de 2.001 puncte.
-
-### Arhitectură și model
-
-Explică cele două rampe limitate comune și cele trei etaje de ieșire; arată schema de principiu a amplificatorului diferențial. Distinge între un amplificator operațional în reacție negativă și un comparator. Aplicația nu implementează motorul de inferență sau defuzzificarea.
-
-### Analiza toleranțelor
-
-Pornește experimentul cu parametrii de referință (1.000 realizări, seed 42, câștig ±0,2%, offset ±1 mV, referință ±1 mV și rezistențe ±0,1%). Cele trei distribuții descriu maximele absolute pe întregul baleiaj, pentru fiecare realizare. Valorile reproduc tabelul 3.1 din referat (rotunjite la 3 zecimale):
-
-| Indicator | Mediană | Percentila 95 | Maxim observat |
-|---|---:|---:|---:|
-| Eroare maximă canal [mV] | 2,695 | 4,264 | 5,564 |
+| Indicator | Mediană | P95 | Maxim observat |
+| --- | ---: | ---: | ---: |
+| Eroare maximă de canal [mV] | 2,695 | 4,264 | 5,564 |
 | Abatere maximă ΣV [mV] | 2,021 | 3,497 | 4,812 |
 | Abatere maximă ΣI [µA] | 0,213 | 0,382 | 0,555 |
 
-Pentru un experiment de control, setează toate toleranțele la zero. Rezultatele trebuie să fie zero la precizia de afișare. Exportă realizările și rezumatul în CSV.
+P95 reprezintă, pentru fiecare indicator, valoarea care nu este depășită de aproximativ 95% dintre abaterile maxime simulate.
 
-### Validare
+## Domeniul de aplicabilitate
 
-Pagina verifică automat cele opt criterii grupate: domeniul gradelor, maximele, două intersecții, lățimea tranziției, normalizarea, tensiunile nominale și curentul total. Sunt incluse demonstrația algebrică și tabelul de referință.
+FuzzyLab este un instrument de analiză matematică și simulare comportamentală a etapei de fuzzificare. Modelul nu implementează motorul de inferență, baza de reguli, defuzzificarea sau procesul controlat.
 
-## 3. Modelul matematic și convențiile
+Rezultatele caracterizează modelul de toleranțe analizat și nu constituie limite garantate sau măsurători experimentale. Caracteristicile electrice reale ale componentelor semiconductoare, zgomotul electronic, răspunsul dinamic și influența temperaturii nu sunt incluse explicit în modelul de simulare. Validarea unui circuit fizic necesită simulare electronică la nivel de circuit și măsurători experimentale.
 
-Pentru x exprimat numeric în volți, C(z)=min(1,max(0,z)), u=C(x), v=C(x−1).
-Gradele nominale sunt (1−u, u−v, v). Semnalele de ieșire au scala de 1 V; curenții nominali sunt obținuți pentru R=10 kΩ și un receptor la masă virtuală.
+## Tehnologii
 
-Modelul perturbat urmează expresiile și ordinea eșantionării din anexa A.1: două câștiguri și două offseturi ale rampelor, trei câștiguri și trei offseturi de ieșire, trei erori relative ale rezistențelor și abaterea referinței; ieșirile au limitare ideală între 0 și 1 V. Rezultatele includ efectele acestor ipoteze ilustrative, nu efectele detaliate ale AO, zgomotului sau temperaturii. Nu sunt rezultate LTspice sau măsurători hardware.
-
-## 4. Structura proiectului
-
-- `app.py` — interfață, grafice interactive, tabele, exporturi.
-- `fuzzy_model.py` — model ideal și perturbat, Monte Carlo, validare.
-- `test_model.py` — teste numerice și de reproducibilitate.
-- `test_ui.py` — teste de interfață cu Streamlit AppTest.
-- `assets/` — figurile originale utilizate în referat.
-- `examples/` — date CSV de referință generate din model.
-- `requirements.txt` — bibliotecile necesare.
-- `.streamlit/config.toml` — temă grafică și configurare locală.
-
-## 5. Rularea testelor
-
-După instalarea bibliotecilor, în folderul proiectului:
-
-```bash
-python -m unittest -v test_model test_ui
-```
-
-Pe Windows poți înlocui `python` cu `.\.venv\Scripts\python.exe`. Testele verifică inclusiv reproducerea numerică a tabelului 3.1 și navigarea/controalele principale ale aplicației.
-
-## 6. Referințe tehnice
-
-- L. A. Zadeh, „Fuzzy sets”, 1965. DOI: 10.1016/S0019-9958(65)90241-X.
-- E. H. Mamdani și S. Assilian, „An experiment in linguistic synthesis with a fuzzy logic controller”, 1975. DOI: 10.1016/S0020-7373(75)80002-2.
-- Texas Instruments, *Handbook of Operational Amplifier Applications*, https://www.ti.com/lit/an/sboa092b/sboa092b.pdf
-- Texas Instruments, OPAx197 datasheet, https://www.ti.com/lit/ds/symlink/opa197.pdf
-- Boussetta et al., „Current-Mode CMOS Fuzzy Membership Function Generator with Multi-Shape and Overlapping Capabilities”, 2026. DOI: 10.48084/etasr.20671.
-- Referatul disciplinei, capitolele 2–3 și anexa A.1.
+Python · Streamlit · NumPy · pandas · Plotly
